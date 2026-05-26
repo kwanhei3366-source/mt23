@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI 靈魂人格大測試 🌈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+        body { font-family: 'ZCOOL KuaiLe', cursive, sans-serif; background: #fdf2f8; }
+        .card { transition: transform 0.3s ease; }
+        .card:hover { transform: translateY(-5px); }
+        .gradient-bg { background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 text-center animate__animated animate__fadeIn">
+        
+        <div id="start-screen">
+            <div class="text-6xl mb-4">✨</div>
+            <h1 class="text-4xl font-bold text-pink-500 mb-4">SBTI 靈魂測試</h1>
+            <p class="text-gray-600 mb-8 text-lg">找出你在平行宇宙中是哪種神秘生物！🦄</p>
+            <button onclick="startQuiz()" class="gradient-bg text-white px-10 py-4 rounded-full text-xl font-bold shadow-lg hover:opacity-90 transition">
+                開始探索
+            </button>
+        </div>
+
+        <div id="question-screen" class="hidden">
+            <div class="flex justify-between items-center mb-4 text-pink-400 font-bold">
+                <span id="progress-text">1 / 10</span>
+                <div class="w-32 bg-pink-100 rounded-full h-2">
+                    <div id="progress-bar" class="bg-pink-500 h-2 rounded-full" style="width: 10%"></div>
+                </div>
+            </div>
+            
+            <div id="q-image" class="text-7xl mb-6 animate__animated animate__bounceIn">🔮</div>
+            <h2 id="q-text" class="text-2xl font-bold text-gray-800 mb-8">正在載入問題...</h2>
+            
+            <div class="space-y-4">
+                <button onclick="nextQuestion('E')" class="w-full py-4 px-6 border-2 border-pink-200 rounded-2xl text-lg font-semibold text-pink-600 hover:bg-pink-50 transition card" id="btn-a">選項 A</button>
+                <button onclick="nextQuestion('I')" class="w-full py-4 px-6 border-2 border-purple-200 rounded-2xl text-lg font-semibold text-purple-600 hover:bg-purple-50 transition card" id="btn-b">選項 B</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden animate__animated animate__zoomIn">
+            <h2 class="text-2xl font-bold text-gray-600">你的靈魂原型是...</h2>
+            <div id="result-emoji" class="text-8xl my-6">🦁</div>
+            <h1 id="result-title" class="text-4xl font-extrabold text-pink-600 mb-4">熱情小太陽</h1>
+            <p id="result-desc" class="text-gray-500 mb-8 px-4">你是宇宙中最溫暖的存在，走到哪裡都能發光！</p>
+            <button onclick="location.reload()" class="bg-gray-100 text-gray-600 px-6 py-2 rounded-full font-bold">重新測試</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "週末突然有空，你會？", a: "衝去派對或揪團唱歌", b: "在家宅著看戲吃零食", type: "EI", img: "🎉" },
+            { q: "你更喜歡哪種超能力？", a: "瞬間移動（說走就走）", b: "讀心術（看穿一切）", type: "SN", img: "⚡" },
+            { q: "看電影流淚時，你會？", a: "拿衛生紙遞給別人", b: "分析劇情為什麼感人", type: "TF", img: "🎬" },
+            { q: "出國旅行時，你是哪種人？", a: "行程排滿滿的特種兵", b: "隨便走走，看心情吃飯", type: "JP", img: "✈️" },
+            { q: "如果世界末日，你選？", a: "找一群人狂歡到最後", b: "一個人安靜看夕陽", type: "EI", img: "🌋" },
+            { q: "你更相信？", a: "看得見摸得著的現實", b: "直覺與未來的可能性", type: "SN", img: "💎" },
+            { q: "朋友做錯事，你會？", a: "先安慰他的情緒", b: "先告訴他哪裡錯了", type: "TF", img: "🤝" },
+            { q: "你的書桌通常是？", a: "亂中有序（其實很亂）", b: "一塵不染，整齊排列", type: "JP", img: "📚" },
+            { q: "遇到困難時？", a: "找人商量討拍", b: "自己冷靜思考對策", type: "EI", img: "🆘" },
+            { q: "你選哪種寵物？", a: "活潑好動的狗狗", b: "神祕獨立的貓咪", type: "SN", img: "🐶" }
+        ];
+
+        let currentIdx = 0;
+        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('q-image').innerText = q.img;
+            document.getElementById('btn-a').innerText = q.a;
+            document.getElementById('btn-b').innerText = q.b;
+            document.getElementById('progress-text').innerText = `${currentIdx + 1} / ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+        }
+
+        function nextQuestion(choice) {
+            // 紀錄分數 (簡化邏輯：A選型對應第一個字母，B選型對應第二個)
+            const typeKey = questions[currentIdx].type;
+            if (choice === 'E') { // 按下按鈕 A
+                scores[typeKey[0]]++;
+            } else { // 按下按鈕 B
+                scores[typeKey[1]]++;
+            }
+
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                const qScreen = document.getElementById('question-screen');
+                qScreen.classList.remove('animate__fadeIn');
+                void qScreen.offsetWidth; // 強制重繪觸發動畫
+                qScreen.classList.add('animate__fadeIn');
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // 判斷結果 (這部分可以根據分數自由組合)
+            let resultKey = "";
+            resultKey += scores.E >= scores.I ? "E" : "I";
+            
+            const results = {
+                "E": { title: "社交花蝴蝶 🦋", emoji: "🦋", desc: "你是人群中的閃光燈！有你在的地方就不會冷場，大家都超愛你的能量。" },
+                "I": { title: "深海哲學家 🐙", emoji: "🐙", desc: "你擁有一個豐富的內心宇宙。雖然話不多，但你的思考深度驚人。" }
+            };
+
+            const final = results[resultKey];
+            document.getElementById('result-title').innerText = final.title;
+            document.getElementById('result-emoji').innerText = final.emoji;
+            document.getElementById('result-desc').innerText = final.desc;
+        }
+    </script>
+</body>
+</html>
